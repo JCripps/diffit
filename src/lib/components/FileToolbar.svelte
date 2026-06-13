@@ -1,31 +1,25 @@
 <script lang="ts">
   import { open } from '@tauri-apps/plugin-dialog';
   import { readTextFile } from '@tauri-apps/plugin-fs';
-  import { FolderOpen, Save, Loader2, ChevronDown } from 'lucide-svelte';
+  import { FolderOpen, Loader2, ChevronDown } from 'lucide-svelte';
 
   interface Props {
     filePath: string;
     language: string;
-    hasUnsavedChanges: boolean;
-    hasContent?: boolean;
     disabled?: boolean;
     onLoad: (content: string, path: string) => void;
-    onSave: () => void;
     side: 'original' | 'modified';
   }
 
   let {
     filePath = $bindable(''),
     language = $bindable('plaintext'),
-    hasUnsavedChanges,
-    hasContent = false,
     disabled = false,
     onLoad,
-    onSave,
     side
   }: Props = $props();
 
-  // Common Monaco language options
+  // Common language options for syntax highlighting
   const languages = [
     { id: 'plaintext', label: 'Plain Text' },
     { id: 'javascript', label: 'JavaScript' },
@@ -167,9 +161,6 @@
         class="path-input"
         {disabled}
       />
-      {#if hasUnsavedChanges}
-        <span class="unsaved-dot"></span>
-      {/if}
     </div>
 
     <button
@@ -200,15 +191,6 @@
       </select>
       <span class="select-icon"><ChevronDown size={12} /></span>
     </div>
-
-    <button
-      onclick={onSave}
-      class="toolbar-btn icon-btn save-btn"
-      disabled={disabled || !hasContent || (!!filePath && !hasUnsavedChanges)}
-      title={!hasContent ? 'No content to save' : !filePath ? 'Save as... (Ctrl+S)' : !hasUnsavedChanges ? 'No changes to save' : 'Save file (Ctrl+S)'}
-    >
-      <Save size={14} />
-    </button>
   </div>
 </div>
 
@@ -312,17 +294,6 @@
     cursor: not-allowed;
   }
 
-  .unsaved-dot {
-    position: absolute;
-    right: 0.375rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    background-color: var(--no-accent-blue);
-    border-radius: 50%;
-  }
-
   .toolbar-btn {
     padding: 0.3125rem;
     font-size: 0.75rem;
@@ -353,14 +324,6 @@
   .toolbar-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-  }
-
-  .save-btn:not(:disabled) {
-    color: var(--no-accent-blue);
-  }
-
-  .save-btn:hover:not(:disabled) {
-    background-color: var(--no-active-bg);
   }
 
   .select-wrapper {

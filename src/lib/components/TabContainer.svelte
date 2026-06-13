@@ -1,11 +1,10 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { confirm } from '@tauri-apps/plugin-dialog';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import TabBar from './TabBar.svelte';
   import DiffViewer from './DiffViewer.svelte';
   import type { TabState } from '$lib/types/tab';
-  import { createEmptyTab, hasUnsavedChanges } from '$lib/types/tab';
+  import { createEmptyTab } from '$lib/types/tab';
   import { settings } from '$lib/stores/settings.svelte';
 
   // Initialize with one empty tab
@@ -25,7 +24,7 @@
     activeTabId = newTab.id;
   }
 
-  async function closeTab(id: string) {
+  function closeTab(id: string) {
     const tab = tabs.find(t => t.id === id);
     if (!tab) return;
 
@@ -38,15 +37,6 @@
       tabs[idx].id = id;
       tabs = [...tabs];
       return;
-    }
-
-    // Check for unsaved changes
-    if (hasUnsavedChanges(tab)) {
-      const confirmed = await confirm('This tab has unsaved changes. Close anyway?', {
-        title: 'Unsaved Changes',
-        kind: 'warning',
-      });
-      if (!confirmed) return;
     }
 
     const idx = tabs.findIndex(t => t.id === id);
@@ -127,13 +117,6 @@
       switchToTab(n);
       return;
     }
-
-    // Cmd+S: Save focused pane
-    if (isMod && e.key === 's') {
-      e.preventDefault();
-      diffViewerComponent?.saveFocusedPane();
-      return;
-    }
   }
 
   let unlistenZoom: UnlistenFn | undefined;
@@ -182,8 +165,6 @@
         bind:modifiedText={activeTab.modifiedText}
         bind:originalFilePath={activeTab.originalFilePath}
         bind:modifiedFilePath={activeTab.modifiedFilePath}
-        bind:originalSavedContent={activeTab.originalSavedContent}
-        bind:modifiedSavedContent={activeTab.modifiedSavedContent}
         bind:originalLanguage={activeTab.originalLanguage}
         bind:modifiedLanguage={activeTab.modifiedLanguage}
         bind:stats={activeTab.stats}
