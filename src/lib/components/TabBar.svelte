@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X, Plus, Eraser, ArrowLeftRight } from 'lucide-svelte';
   import type { TabState } from '$lib/types/tab';
-  import { deriveTabLabel, hasUnsavedChanges } from '$lib/types/tab';
+  import { deriveTabLabel } from '$lib/types/tab';
 
   interface Props {
     tabs: TabState[];
@@ -46,7 +46,6 @@
   <div class="tabs-strip" role="tablist">
     {#each tabs as tab (tab.id)}
       {@const isActive = tab.id === activeTabId}
-      {@const unsaved = hasUnsavedChanges(tab)}
       {@const label = deriveTabLabel(tab)}
       <div
         class="tab"
@@ -59,9 +58,6 @@
         aria-selected={isActive}
         title={label}
       >
-        {#if unsaved}
-          <span class="unsaved-dot"></span>
-        {/if}
         <span class="tab-text">{label}</span>
         {#if tabs.length > 1}
           <button
@@ -188,15 +184,6 @@
 
   .tab-active:hover {
     background: var(--no-bg-elevated);
-  }
-
-  .unsaved-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--no-accent-blue);
-    flex-shrink: 0;
-    box-shadow: 0 0 4px var(--no-accent-blue);
   }
 
   .tab-text {
